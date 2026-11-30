@@ -1,0 +1,11 @@
+
+# Local tunnel tool and private credentials
+tools/
+ngrok.yml
+.env
+.env.*
+*.log
+
+node_modules/
+ngrok-token.txt
+*.zip

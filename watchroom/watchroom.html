@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>WatchRoom | Birlikte izle</title>
+  <link rel="icon" href="../assets/favicon-midnight.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="watchroom.css">
+  <script src="watchroom.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="watchroom.html">watchroom<span>.</span></a><nav aria-label="Ana menü"><a href="../index.html">FrameRev</a><a href="../about.html">About Us</a><span class="badge">YouTube birlikte izleme</span></nav></header>
+  <main>
+    <section class="intro"><p class="eyebrow">AYNI VİDEO. AYNI AN.</p><h1>Mesafeler ayrı.<br>İzlediğimiz an ortak.</h1><p>Bir YouTube videosu seç, odanı paylaş ve birlikte izlemeye başla.</p></section>
+    <p id="status" class="status" role="status" aria-live="polite">Sunucu bağlantısı kontrol ediliyor…</p>
+    <section id="setup" class="setup">
+      <section id="trailerPreview" class="panel trailer-preview" hidden aria-labelledby="trailerTitle"><p class="eyebrow">FRAMEREV · FRAGMAN</p><h2 id="trailerTitle"></h2><div id="trailerEmbed" class="player-shell"></div><p class="hint">Buradan tek başına izleyebilirsin. Birlikte izlemek için aşağıya adını yazıp oda oluştur.</p><a id="trailerYoutube" target="_blank" rel="noopener noreferrer">YouTube’da aç</a></section>
+      <form id="roomForm" class="panel"><h2 id="formTitle">İzleme odanı oluştur</h2><label for="name">Görünen adın</label><input id="name" maxlength="30" required autocomplete="nickname" placeholder="Örneğin Mete">
+        <div id="videoField"><label for="video">YouTube video bağlantısı</label><input id="video" type="url" placeholder="https://www.youtube.com/watch?v=…"><p class="hint">Normal video, Shorts ve youtu.be bağlantıları desteklenir. Canlı yayınlar bu sürüme dahil değil.</p></div>
+        <button id="submitRoom" type="submit" disabled>Oda oluştur</button>
+      </form>
+      <aside class="panel steps"><p class="eyebrow">NASIL ÇALIŞIR?</p><h2>Bir linkle buluşun.</h2><ol><li>YouTube bağlantısıyla bir oda oluştur.</li><li>Oda bağlantısını arkadaşlarınla paylaş.</li><li>Herkes oynatıcıyı etkinleştirsin; oda sahibi ortak kontrollerle başlatsın.</li></ol><p class="hint">Video doğrudan YouTube’dan oynatılır. Yerleştirmeye kapalı videolar burada açılamaz.</p><a id="newRoom" href="watchroom.html" hidden>Yeni bir oda oluştur</a></aside>
+    </section>
+    <section id="room" hidden>
+      <div class="room-heading"><div><p class="eyebrow" id="role">İZLEME ODASI</p><h2>Birlikte izliyoruz.</h2></div><button id="leave" class="secondary" type="button">Odadan ayrıl</button></div>
+      <div class="room-grid"><div>
+        <div class="player-shell"><div id="player"></div></div>
+        <p id="playerMessage" class="hint" role="status">YouTube oynatıcısı yükleniyor…</p>
+        <button id="enablePlayer" type="button" disabled>İzlemeye katıl</button>
+        <div id="hostControls" class="panel controls" hidden><h3>Ortak oynatma kontrolleri</h3><div class="actions"><button id="play" type="button">Oynat</button><button id="pause" class="secondary" type="button">Duraklat</button><span id="time">0:00</span></div><form id="seekForm"><label for="seek">Gitmek istediğin saniye</label><div class="input-row"><input id="seek" type="number" min="0" max="604800" step="1" value="0" required><button type="submit" class="secondary">Herkesi bu ana al</button></div></form><form id="changeForm"><label for="changeVideo">Başka bir YouTube videosu</label><div class="input-row"><input id="changeVideo" type="url" required placeholder="YouTube bağlantısı"><button type="submit" class="secondary">Videoyu değiştir</button></div></form><p class="hint">Oda sahibi olarak YouTube oynatıcısının kontrollerini veya bu paneli kullanabilirsin. YouTube oynatıcısındaki ses ve tam ekran ayarların kişiseldir.</p></div>
+      </div><aside class="panel room-sidebar"><h3>Arkadaşlarını davet et</h3><label for="invite">Oda bağlantısı</label><input id="invite" readonly><button id="copy" type="button">Bağlantıyı kopyala</button><p id="shareHint" class="hint"></p><h3>Kullanıcılar <span id="memberCount" class="badge">0 çevrimiçi</span></h3><ul id="members" aria-label="Odadaki kullanıcılar"></ul>
+<section class="chat" aria-labelledby="chatTitle"><h3 id="chatTitle">Oda sohbeti</h3><p id="chatEmpty" class="hint">Henüz mesaj yok. İlk selamı sen ver.</p><div id="chatMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Sohbet mesajları" tabindex="0"></div><form id="chatForm"><label for="chatInput">Mesajın</label><textarea id="chatInput" maxlength="500" rows="2" required placeholder="Bir mesaj yaz…"></textarea><button id="chatSend" type="submit" disabled>Gönder</button><p id="chatStatus" class="hint" role="status"></p></form></section><p class="hint">Oda sahibi videoyu yönetir. Bağlantı kesilirse otomatik olarak tekrar bağlanmayı deneriz.</p></aside></div>
+    </section>
+  </main>
+  <footer><span>WatchRoom · FrameRev</span><span>Bir YBS215 projesi</span></footer>
+</body>
+</html>

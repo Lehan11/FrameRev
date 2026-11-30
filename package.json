@@ -1,0 +1,8 @@
+{
+  "name": "framerev-watchroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FrameRev movie discovery and YouTube watch-together rooms",
+  "scripts": { "start": "node server.cjs", "test": "node --test tests/*.test.cjs" },
+  "engines": { "node": ">=20" }
+}

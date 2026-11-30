@@ -1,0 +1,21 @@
+FrameRev prototype — content and assets
+
+Sample films are temporary selections. Reviews are original draft examples, not Mete's personal reviews or audience scores.
+
+Film facts:
+https://www.paramount.com/movies/interstellar
+https://watch.afi.com/movie/interstellar
+https://watch.afi.com/movie/inception
+https://www.paramount.com/movies/the-truman-show
+https://watch.afi.com/movie/the-truman-show
+
+Poster sources (copyright belongs to the respective rights holders):
+Interstellar and The Truman Show: Paramount movie pages above.
+Inception: https://www.originalfilmart.co.uk/products/inception
+
+No frameworks, APIs or JavaScript are required. Open index.html in a browser. All page links and image paths are relative for later GitHub Pages deployment.
+
+YouTube trailers linked from FrameRev (checked 2026-11-30):
+Interstellar: https://www.youtube.com/watch?v=2LqzF5WauAw
+Inception: https://www.youtube.com/watch?v=YoHD9XEInc0
+The Truman Show: https://www.youtube.com/watch?v=GYj2m1yVpGU
