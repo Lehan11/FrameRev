@@ -1,3 +1,3 @@
 # WatchRoom
 
-Güncel kurulum, kullanım ve teknik açıklamalar için [README.md](README.md) dosyasına bak.
+See [README.md](README.md) for the current setup instructions, user guide, and technical explanation.

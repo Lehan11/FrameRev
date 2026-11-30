@@ -15,12 +15,12 @@ function videoId(value) {
     else if (['youtube.com', 'www.youtube.com', 'm.youtube.com'].includes(host)) id = url.pathname === '/watch' ? url.searchParams.get('v') : /^\/(shorts|embed)\//.test(url.pathname) ? url.pathname.split('/')[2] : '';
     if (/^[\w-]{11}$/.test(id || '')) return id;
   } catch {}
-  throw Error('Geçerli bir YouTube video bağlantısı yapıştır.');
+  throw Error('Paste a valid YouTube video link.');
 }
 async function request(url, data, authorized = false) {
   const response = await fetch(url, { method: data === undefined ? 'GET' : 'POST', headers: { 'Content-Type': 'application/json', ...(authorized ? { Authorization: 'Bearer ' + auth.token } : {}) }, body: data === undefined ? undefined : JSON.stringify(data), signal: AbortSignal.timeout(10000) });
-  const result = await response.json().catch(() => ({ error: 'Oda sunucusu yanıt vermiyor.' }));
-  if (!response.ok) throw Error(result.error || 'İşlem tamamlanamadı.');
+  const result = await response.json().catch(() => ({ error: 'The room server is not responding.' }));
+  if (!response.ok) throw Error(result.error || 'The action could not be completed.');
   return result;
 }
 function targetTime() { return state ? state.time + (state.playing ? (performance.now() - receivedAt) / 1000 : 0) : 0; }
@@ -32,12 +32,12 @@ function updateControls() {
 function receive(value) {
   if (state && value.revision < state.revision) return;
   state = value; receivedAt = performance.now();
-  $('memberCount').textContent = state.members.filter(m => m.online).length + ' çevrimiçi';
+  $('memberCount').textContent = state.members.filter(m => m.online).length + ' online';
   $('members').replaceChildren(...state.members.map(m => {
     const li = document.createElement('li'), avatar = document.createElement('span'), detail = document.createElement('span'), label = document.createElement('strong'), info = document.createElement('small'), dot = document.createElement('span');
-    avatar.className = 'member-avatar'; avatar.textContent = m.name.slice(0, 1).toLocaleUpperCase('tr');
+    avatar.className = 'member-avatar'; avatar.textContent = m.name.slice(0, 1).toLocaleUpperCase('en');
     detail.className = 'member-detail'; label.textContent = m.name;
-    info.textContent = (m.host ? 'Oda sahibi' : 'İzleyici') + ' · ' + (m.online ? 'Çevrimiçi' : 'Bağlantı yok');
+    info.textContent = (m.host ? 'Host' : 'Viewer') + ' · ' + (m.online ? 'Online' : 'Disconnected');
     dot.className = 'member-online' + (m.online ? '' : ' offline');
     detail.append(label, info); li.append(avatar, detail, dot); return li;
   }));
@@ -52,8 +52,8 @@ function renderChat(messages) {
     if (renderedMessages.has(item.id)) continue;
     const article = document.createElement('article'), name = document.createElement('strong'), time = document.createElement('time'), text = document.createElement('p');
     article.className = 'chat-message'; article.dataset.messageId = item.id;
-    name.textContent = item.name + (item.host ? ' · Oda sahibi' : '');
-    time.dateTime = new Date(item.sentAt).toISOString(); time.textContent = new Date(item.sentAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    name.textContent = item.name + (item.host ? ' · Host' : '');
+    time.dateTime = new Date(item.sentAt).toISOString(); time.textContent = new Date(item.sentAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     text.textContent = item.text; article.append(name, time, text); log.append(article); renderedMessages.add(item.id);
   }
   const retained = new Set(messages.map(item => item.id));
@@ -66,7 +66,7 @@ function sync() {
   if (loadedVideo !== state.video) {
     loadedVideo = state.video; endedVideo = false;
     player.cueVideoById({ videoId: loadedVideo, startSeconds: targetTime() });
-    $('playerMessage').textContent = enabled ? 'Video hazır. Ortak kontrollerle başlatılabilir.' : 'Sesli oynatmaya izin vermek için İzlemeye katıl düğmesine bas.';
+    $('playerMessage').textContent = enabled ? 'The video is ready. Use the shared controls to start playback.' : 'Press Join playback to allow playback with sound.';
     return;
   }
   $('time').textContent = formatTime(targetTime());
@@ -102,10 +102,10 @@ function loadPlayer() {
   const create = () => {
     player = new YT.Player('player', { width: '100%', height: '100%', playerVars: { playsinline: 1, origin: location.origin }, events: {
       onReady() { playerReady = true; $('enablePlayer').disabled = false; updateControls(); sync(); },
-      onAutoplayBlocked() { enabled = false; $('enablePlayer').hidden = false; $('enablePlayer').textContent = 'Oynatmayı etkinleştir'; $('playerMessage').textContent = 'Tarayıcı otomatik oynatmayı engelledi. Devam etmek için düğmeye bas.'; updateControls(); },
+      onAutoplayBlocked() { enabled = false; $('enablePlayer').hidden = false; $('enablePlayer').textContent = 'Enable playback'; $('playerMessage').textContent = 'Your browser blocked autoplay. Press the button to continue.'; updateControls(); },
       onError(event) {
-        const errors = { 2: 'Video bağlantısı geçersiz.', 5: 'Video bu tarayıcıda oynatılamıyor.', 100: 'Video silinmiş, gizli veya bulunamıyor.', 101: 'Video sahibi başka sitelerde oynatmaya izin vermiyor.', 150: 'Video sahibi başka sitelerde oynatmaya izin vermiyor.', 153: 'YouTube siteyi doğrulayamadı. Sayfayı dosya olarak değil, sunucu adresinden aç.' };
-        $('playerMessage').textContent = errors[event.data] || 'Video açılamadı. Başka bir video deneyin.';
+        const errors = { 2: 'The video link is invalid.', 5: 'This video cannot play in this browser.', 100: 'The video has been removed, is private, or could not be found.', 101: 'The video owner does not allow playback on other websites.', 150: 'The video owner does not allow playback on other websites.', 153: 'YouTube could not verify this site. Open the page through the server URL rather than as a local file.' };
+        $('playerMessage').textContent = errors[event.data] || 'The video could not be opened. Try another video.';
         enabled = false; $('enablePlayer').hidden = false; updateControls();
       }
     }});
@@ -114,7 +114,7 @@ function loadPlayer() {
   else {
     window.onYouTubeIframeAPIReady = create;
     const script = document.createElement('script'); script.src = 'https://www.youtube.com/iframe_api';
-    script.onerror = () => { $('playerMessage').textContent = 'YouTube yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.'; };
+    script.onerror = () => { $('playerMessage').textContent = 'YouTube could not load. Check your internet connection and refresh the page.'; };
     document.head.append(script);
   }
 }
@@ -135,7 +135,7 @@ async function connect(myGeneration) {
         }
         throw Error(result.error);
       }
-      connected = true; updateControls(); message(auth.host ? 'Oda hazır. Bağlantıyı paylaş; ortak kontroller sende.' : 'Odaya bağlandın. Oda sahibinin oynatma konumu takip ediliyor.');
+      connected = true; updateControls(); message(auth.host ? 'Your room is ready. Share the link; you control playback.' : 'Connected to the room. Playback follows the host.');
       const reader = response.body.getReader(), decoder = new TextDecoder(); let buffer = '';
       while (generation === myGeneration) {
         const { value, done } = await reader.read(); if (done) break;
@@ -149,7 +149,7 @@ async function connect(myGeneration) {
     } catch (error) { if (generation !== myGeneration) return; }
     if (generation !== myGeneration) return;
     connected = false; updateControls(); if (playerReady) player.pauseVideo();
-    message('Bağlantı kesildi. Yeniden bağlanılıyor…', true);
+    message('Connection lost. Reconnecting…', true);
     await new Promise(resolve => setTimeout(resolve, 2500));
   }
 }
@@ -159,9 +159,9 @@ function enter(result) {
   sessionStorage.setItem('watchroom:' + roomId, JSON.stringify(auth));
   history.replaceState(null, '', '?room=' + roomId);
   $('setup').hidden = true; $('room').hidden = false; $('hostControls').hidden = !auth.host;
-  $('role').textContent = auth.host ? 'ODA SAHİBİ SENSİN' : 'İZLEME ODASI';
+  $('role').textContent = auth.host ? 'YOU ARE THE HOST' : 'WATCH ROOM';
   $('invite').value = location.href;
-  $('shareHint').textContent = ['localhost','127.0.0.1'].includes(location.hostname) ? 'Bu localhost bağlantısı yalnızca bu bilgisayarda açılır. Aynı ağda paylaşmak için siteyi bilgisayarının yerel IP adresinden aç. İnternet üzerinden paylaşım için sunucu yayınlanmalı.' : 'Bu bağlantıyı sunucuya erişebilen arkadaşlarınla paylaş.';
+  $('shareHint').textContent = ['localhost','127.0.0.1'].includes(location.hostname) ? 'This localhost link only works on this computer. To share on the same network, open the site using this computer’s local IP address. Internet sharing requires a public server or tunnel.' : 'Share this link with friends who can access the server.';
   receive(result.state); updateControls(); if (!player) loadPlayer(); connect(++generation);
 }
 $('roomForm').addEventListener('submit', async event => {
@@ -190,11 +190,11 @@ async function command(action, extra = {}) {
 $('enablePlayer').onclick = () => {
   if (!playerReady) return;
   enabled = true; player.playVideo(); $('enablePlayer').hidden = true;
-  $('playerMessage').textContent = auth.host ? 'Ortak oynatmayı aşağıdaki kontrollerden yönetebilirsin.' : 'Hazırsın. Oynatma, oda sahibiyle eşitlenecek.';
+  $('playerMessage').textContent = auth.host ? 'You can manage shared playback using the controls below.' : 'You are ready. Playback will sync with the host.';
   updateControls();
   if (auth.host) command('play', { time: player.getCurrentTime() });
   else {
-    $('playerMessage').textContent = state.playing ? 'Oda sahibiyle eşitleniyorsun.' : 'Hazırsın. Oda sahibinin videoyu başlatması bekleniyor.';
+    $('playerMessage').textContent = state.playing ? 'Syncing with the host.' : 'You are ready. Waiting for the host to start the video.';
     setTimeout(sync, 500);
   }
 };
@@ -206,7 +206,7 @@ $('chatForm').onsubmit = async event => {
   try {
     await request('/api/rooms/' + roomId + '/chat', { text }, true);
     if ($('chatInput').value.trim() === text) $('chatInput').value = '';
-    $('chatStatus').textContent = 'Gönderildi.';
+    $('chatStatus').textContent = 'Sent.';
   } catch (error) { $('chatStatus').textContent = error.message; }
   finally { chatSending = false; updateControls(); }
 };
@@ -217,7 +217,7 @@ $('play').onclick = () => command('play');
 $('pause').onclick = () => command('pause');
 $('seekForm').onsubmit = event => { event.preventDefault(); const duration = player.getDuration(); command('seek', { time: Math.min(Number($('seek').value), duration || 604800) }); };
 $('changeForm').onsubmit = event => { event.preventDefault(); try { command('video', { video: videoId($('changeVideo').value) }); } catch (error) { message(error.message, true); } };
-$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('invite').value); message('Oda bağlantısı kopyalandı.'); } catch { $('invite').select(); message('Bağlantıyı seçtim. Ctrl+C ile kopyalayabilirsin.'); } };
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText($('invite').value); message('Room link copied.'); } catch { $('invite').select(); message('The link is selected. Press Ctrl+C to copy it.'); } };
 $('leave').onclick = async () => {
   try { await request('/api/rooms/' + roomId + '/leave', {}, true); } catch {}
   generation++; auth = null; streamAbort?.abort(); sessionStorage.removeItem('watchroom:' + roomId); location.href = 'watchroom.html';
@@ -232,7 +232,7 @@ function prepareTrailer() {
   if (roomId || !Object.hasOwn(trailers, slug)) return;
   const movie = trailers[slug];
   $('video').value = 'https://www.youtube.com/watch?v=' + movie.video;
-  $('formTitle').textContent = movie.title + ' fragmanını birlikte izle';
+  $('formTitle').textContent = movie.title + ' trailer — watch together';
   $('trailerTitle').textContent = movie.title + ' — Trailer';
   $('trailerYoutube').href = $('video').value;
   const iframe = document.createElement('iframe');
@@ -247,22 +247,22 @@ function prepareTrailer() {
 prepareTrailer();
 
 (async () => {
-  if (location.protocol === 'file:') { message('Birlikte izlemek için FrameRev klasöründeki start-watchroom.cmd dosyasını çalıştır, ardından http://localhost:3000 adresini aç.', true); return; }
-  if (roomId && !/^[a-f0-9]{10}$/.test(roomId)) { message('Geçersiz oda bağlantısı. Yeni bir oda oluştur.', true); $('newRoom').hidden = false; return; }
-  if (roomId) { $('formTitle').textContent = 'Arkadaşlarının odasına katıl'; $('videoField').hidden = true; $('submitRoom').textContent = 'Odaya katıl'; $('newRoom').hidden = false; }
+  if (location.protocol === 'file:') { message('To watch together, run start-watchroom.cmd in the FrameRev folder, then open http://localhost:3000.', true); return; }
+  if (roomId && !/^[a-f0-9]{10}$/.test(roomId)) { message('Invalid room link. Create a new room.', true); $('newRoom').hidden = false; return; }
+  if (roomId) { $('formTitle').textContent = 'Join your friends in their room'; $('videoField').hidden = true; $('submitRoom').textContent = 'Join room'; $('newRoom').hidden = false; }
   else $('video').required = true;
   try {
     const health = await request('/api/health'); if (!health.ok) throw Error();
     $('submitRoom').disabled = false;
-    message(roomId ? 'Katılmak için adını yaz.' : 'Hazır. Bir YouTube bağlantısıyla odanı oluştur.');
+    message(roomId ? 'Enter your name to join.' : 'Ready. Create your room using a YouTube link.');
     const stored = roomId && sessionStorage.getItem('watchroom:' + roomId);
     if (stored) {
       try { auth = JSON.parse(stored); } catch { sessionStorage.removeItem('watchroom:' + roomId); return; }
       // Reconnect with the stored membership; the server validates the token.
       $('setup').hidden = true; $('room').hidden = false; $('hostControls').hidden = !auth.host;
-      $('role').textContent = auth.host ? 'ODA SAHİBİ SENSİN' : 'İZLEME ODASI'; $('invite').value = location.href;
-      $('shareHint').textContent = 'Bağlantıyı sunucuya erişebilen arkadaşlarınla paylaş. localhost yalnızca bu bilgisayarda çalışır.';
+      $('role').textContent = auth.host ? 'YOU ARE THE HOST' : 'WATCH ROOM'; $('invite').value = location.href;
+      $('shareHint').textContent = 'Share the link with friends who can access the server. localhost only works on this computer.';
       loadPlayer(); updateControls(); connect(++generation);
     }
-  } catch { message('Oda sunucusuna ulaşılamıyor. FrameRev klasöründeki start-watchroom.cmd dosyasını çalıştırıp http://localhost:3000 adresinden aç. GitHub Pages tek başına oda sunucusunu çalıştıramaz.', true); }
+  } catch { message('The room server is unavailable. Run start-watchroom.cmd in the FrameRev folder and open http://localhost:3000. GitHub Pages alone cannot run the room server.', true); }
 })();

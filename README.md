@@ -1,95 +1,95 @@
 # FrameRev & WatchRoom
 
-Mete tarafından YBS215 web tasarımı projesi için geliştirilen film keşfetme, inceleme ve birlikte fragman izleme sitesi.
+A movie discovery, review, and watch-together website developed by Mete for the YBS215 web design project.
 
-## Projenin amacı
+## Project purpose
 
-FrameRev, ziyaretçilerin filmlerin konularını, türlerini, gösterim tarihlerini, yönetmenlerini ve oyuncularını öğrenmesini sağlar. Örnek incelemeler, izleyicilere büyük olayları açıklamadan film hakkında fikir verir. WatchRoom, YouTube videolarını bir oda içinde birlikte izleme ve sohbet etme bölümüdür.
+FrameRev helps visitors explore movie plots, genres, release dates, directors, and casts. Sample reviews introduce each movie without revealing major plot twists. WatchRoom is the companion section for watching YouTube videos together and chatting in a shared room.
 
-## Sayfalar
+## Pages
 
-| Dosya | İçerik |
+| File | Content |
 |---|---|
-| `index.html` | Seçili filmler ve ana sayfa |
-| `movies.html` | Film koleksiyonu |
-| `interstellar.html` | Interstellar bilgileri ve örnek inceleme |
-| `inception.html` | Inception bilgileri ve örnek inceleme |
-| `truman-show.html` | The Truman Show bilgileri ve örnek inceleme |
-| `about.html` | Proje ve geliştirici hakkında bilgi |
-| `watchroom/watchroom.html` | Fragman önizlemesi, ortak izleme odası, kullanıcı listesi ve sohbet |
+| `index.html` | Homepage and selected movies |
+| `movies.html` | Movie collection |
+| `interstellar.html` | Interstellar information and sample review |
+| `inception.html` | Inception information and sample review |
+| `truman-show.html` | The Truman Show information and sample review |
+| `about.html` | About the project and its developer |
+| `watchroom/watchroom.html` | Trailer preview, shared viewing room, participant list, and chat |
 
-Ana sayfadaki, koleksiyondaki ve detay sayfalarındaki **Watch trailer** bağlantıları ilgili fragmanı WatchRoom'da açar. Fragman tek başına izlenebilir veya önceden seçili video ile oda oluşturulabilir.
+The **Watch trailer** links on the homepage, collection, and movie detail pages open the selected trailer in WatchRoom. Visitors can watch it on their own or create a room with that video already selected.
 
-## Kullanılan teknolojiler
+## Technologies
 
-- HTML5: sayfa içeriği, bağlantılar ve formlar.
-- CSS: midnight blue renk paleti, kartlar ve farklı ekran boyutlarına uyumlu düzen.
-- JavaScript: YouTube oynatıcı kontrolü, form işlemleri ve canlı oda görünümü.
-- Node.js: statik dosyaları ve oda API'sini sunan sunucu.
-- YouTube IFrame Player API: videoların doğrudan YouTube'dan oynatılması; bu kullanımda YouTube API anahtarı gerekmez.
-- Server-Sent Events (SSE): oda durumunun ve mesajların sunucudan tarayıcılara aktarılması.
-- ngrok (isteğe bağlı): yerel sunucuyu geçici olarak internetten erişilebilir yapma.
+- HTML5 for page content, navigation, and forms.
+- CSS for the midnight blue palette, movie cards, and responsive layouts.
+- JavaScript for YouTube player controls, forms, and live room updates.
+- Node.js for serving static files and the room API.
+- YouTube IFrame Player API for playing videos directly from YouTube; this use does not require a YouTube API key.
+- Server-Sent Events (SSE) for sending room state and chat updates from the server to browsers.
+- ngrok (optional) for temporarily exposing the local server to the internet.
 
-## Yerelde çalıştırma
+## Run locally
 
-Node.js **20 veya üzerini** kurup komut satırından erişilebilir olduğundan emin ol. Projenin harici npm bağımlılığı yoktur.
+Install Node.js **20 or later** and make sure it is available on your command line. The project has no external npm dependencies.
 
 ```sh
 npm start
 ```
 
-Tarayıcıda `http://localhost:3000` adresini aç. Alternatif olarak Windows'ta `start-watchroom.cmd` çalıştırılabilir. HTML dosyasına çift tıklamak oda sunucusunu başlatmaz.
+Open `http://localhost:3000` in your browser. On Windows, you can also run `start-watchroom.cmd`. Double-clicking an HTML file does not start the room server.
 
-## Oda kullanımı
+## Using a room
 
-1. WatchRoom'a gir; adını ve bir YouTube video bağlantısını yaz.
-2. **Oda oluştur** düğmesine bas.
-3. Oda bağlantısını arkadaşlarınla paylaş. Aynı bilgisayarda test için farklı tarayıcı veya gizli pencere kullan.
-4. Her katılımcı **İzlemeye katıl** düğmesine basarak oynatıcıyı etkinleştirir.
-5. Oda sahibi videoyu YouTube oynatıcısından veya ortak kontrol panelinden yönetir. Diğer katılımcılar bu oynatma durumunu takip eder.
-6. Kullanıcı listesinde oda sahibi ve bağlantı durumu görünür. Sohbet kutusunda Enter mesaj gönderir; Shift+Enter yeni satır ekler.
+1. Open WatchRoom and enter your display name and a YouTube video link.
+2. Select **Create room**.
+3. Share the room link with friends. To test on one computer, use another browser or a private window.
+4. Each participant selects **Join playback** to enable their player.
+5. The host controls the video using the YouTube player or the shared control panel. Other participants follow the host's playback state.
+6. The participant list shows roles and connection status. In chat, Enter sends a message and Shift+Enter inserts a new line.
 
-## Birlikte izleme nasıl çalışır?
+## How shared playback works
 
-Her katılımcı videoyu doğrudan YouTube'dan alır; video dosyası FrameRev sunucusundan aktarılmaz. Sunucu odanın video kimliğini, oynatma durumunu, konumunu ve durumun güncellendiği zamanı tutar.
+Each participant receives the video directly from YouTube; the FrameRev server does not transmit video files. The server stores the selected video ID, playback state, playback position, and the time of the latest update.
 
-Oda sahibinin komutları HTTP POST ile sunucuya gönderilir. Sunucu kimlik doğrulaması yapar ve oynatma komutlarını yalnızca oda sahibinden kabul eder. SSE bağlantısıyla tüm katılımcılara güncel durum gönderilir; ayrıca iki saniyede bir güncelleme yapılır. Tarayıcılar oynatma konumlarını kontrol ederek sapmaları düzeltir. Ağ gecikmesi, reklamlar, video yüklenmesi ve arka plana alınmış sekmeler geçici farklara yol açabilir; kare hassasiyetinde eşitleme garantisi yoktur.
+The host sends commands to the server through HTTP POST requests. The server authenticates membership and accepts playback commands only from the host. It sends the updated room state to participants through SSE and also broadcasts updates every two seconds. Browsers check playback positions and correct drift. Network delays, ads, buffering, and background tabs can cause temporary differences; synchronization is not guaranteed to be frame-accurate.
 
-Sunucu odaları ve sohbet geçmişini **bellekte** tutar. Veritabanı yoktur. Yeniden başlatma bütün odaları ve mesajları siler. Bir saat bağlantısız kalan odalar temizlenir.
+Rooms and chat history are stored **in memory**. There is no database. Restarting the server clears all rooms and messages. Rooms with no connected participants for an hour are removed.
 
-## Kullanıcı listesi ve sohbet
+## Participants and chat
 
-Kullanıcı adı, oda sahibi/izleyici rolü ve bağlantı durumu gösterilir. Sohbet mesajlarının gönderen adı sunucudaki üyelikten alınır; istemcinin farklı bir ad göndermesi kimliği değiştirmez. Mesajlar HTML olarak çalıştırılmadan metin olarak gösterilir.
+The participant list shows each display name, host/viewer role, and connection status. A chat sender's name comes from their server-side membership; submitting another name does not change their identity. Messages are displayed as text rather than executed as HTML.
 
-- Mesaj başına en fazla 500 karakter.
-- Oda başına son 100 mesaj saklanır.
-- Çok hızlı mesaj gönderimi sınırlandırılır.
-- Oda bağlantısını bilen kişiler katılabilir; ayrı hesap veya parola sistemi yoktur.
+- Up to 500 characters per message.
+- The latest 100 messages are retained per room.
+- Rapid message sending is rate-limited.
+- Anyone with the room link can join; there is no separate account or password system.
 
-## Tek panelden geçici internet yayını
+## Temporary internet sharing from one panel
 
-1. Resmî ngrok Windows aracını indirip `tools/ngrok.exe` konumuna yerleştir. `tools` klasörü Git'e dahil değildir.
-2. `ONLINE-BASLAT.cmd` dosyasını çalıştır.
-3. İlk kullanımda kendi ngrok authtoken değerini gizli alana gir. Başlatıcı anahtarı proje dışında, Windows hesabına bağlı şifreli dosyada saklar: `%USERPROFILE%\Documents\Codex\FrameRev-Local\ngrok-token.txt`.
-4. Başlatıcı yerel sunucuyu ve tüneli açar veya mevcut uygun süreçleri kullanır. Dış erişimi kontrol ettikten sonra siteyi tarayıcıda açar.
-5. Genel HTTPS adresinden oda oluşturup oda bağlantısını paylaş. `localhost` adresi arkadaşının bilgisayarında senin sunucunu göstermez.
+1. Download the official ngrok Windows application and place it at `tools/ngrok.exe`. The `tools` folder is excluded from Git.
+2. Run `ONLINE-BASLAT.cmd`.
+3. On first use, enter your own ngrok authtoken in the hidden input prompt. The launcher stores it outside the project in a file encrypted for your Windows account: `%USERPROFILE%\Documents\Codex\FrameRev-Local\ngrok-token.txt`.
+4. The launcher starts the local server and tunnel or reuses suitable running processes. It checks public access, then opens the website in your browser.
+5. Create a room from the public HTTPS address and share the room link. A `localhost` address on a friend's computer does not point to your server.
 
-Panel ve bilgisayar açık kalmalıdır. Ctrl+C, başlatıcının kendisinin açtığı süreçleri durdurur. Önceden ayrı açılmış süreçler kendi pencerelerinden kapatılır. `share-watchroom.cmd` aynı başlatıcıya yönlenir. Ngrok anahtarı, şifreli anahtar dosyası ve ngrok uygulaması repoda bulunmaz.
+Keep the panel and computer running. Ctrl+C stops processes started by this launcher. Processes opened separately must be closed in their own windows. `share-watchroom.cmd` forwards to the same launcher. The ngrok token, encrypted token file, and ngrok executable are not included in this repository.
 
-## GitHub ve yayınlama
+## GitHub and deployment
 
-Bu repo kaynak kodu saklar. GitHub'a yüklemek Node.js sunucusunu kendiliğinden çalıştırmaz. GitHub Pages, FrameRev'in statik sayfalarını ve fragman önizlemelerini sunabilir; ortak izleme ve sohbet için ayrıca çalışan Node.js sunucusu gerekir. Mevcut oda istemcisi ve API aynı adreste çalışacak şekilde hazırlanmıştır. Pages ile ayrı sunucu kullanımı için ek yapılandırma gerekir.
+This repository stores the source code. Uploading it to GitHub does not automatically run the Node.js server. GitHub Pages can serve FrameRev's static pages and trailer previews, but shared playback and chat require a separate running Node.js server. The current room client and API are designed to run on the same origin. Using Pages with a separate server requires additional configuration.
 
-## Testler
+## Tests
 
 ```sh
 npm test
 ```
 
-Testler YouTube bağlantılarının doğrulanmasını, oda sahibinin oynatmasını eski durumun durdurmamasını, oynatıcı eşitlemesini, oda yetkilerini, HTTP/SSE iletişimini, sohbet doğrulamasını ve mesaj geçmişini kontrol eder. Gerçek YouTube görüntü/ses oynatımı ayrıca tarayıcıda test edilmelidir.
+Tests cover YouTube link validation, preventing stale room state from stopping host playback, player synchronization, room permissions, HTTP/SSE communication, chat validation, and message history. Actual YouTube audio and video playback should also be checked in a browser.
 
-## Sınırlar ve kaynaklar
+## Limitations and sources
 
-Bu bir öğrenci projesidir. En fazla 100 oda ve oda başına 20 üye sınırı vardır. Canlı yayınlar, kalıcı hesaplar, otomatik oda sahibi değişimi ve kalıcı sohbet geçmişi bu sürüme dahil değildir. YouTube'da yerleştirmeye kapalı veya erişimi kısıtlı videolar oynatılamayabilir.
+This is a student project. The server supports up to 100 rooms and 20 members per room. Live streams, persistent accounts, automatic host transfer, and persistent chat history are not included in this version. YouTube videos that block embedding or restrict access may not play.
 
-Film bilgileri, afişler ve fragman bağlantıları için `SOURCES.txt` dosyasına bak. Film incelemeleri örnek metindir; kullanıcıların gönderdiği incelemeler veya gerçek izleyici puanları değildir.
+See `SOURCES.txt` for movie information, posters, and trailer links. Reviews are sample text, not user-submitted reviews or real audience ratings.

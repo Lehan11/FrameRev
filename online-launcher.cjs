@@ -15,41 +15,41 @@ async function existingTunnel(){
 }
 function launch(file,args,env=process.env){
  const child=spawn(file,args,{cwd:__dirname,windowsHide:true,env,stdio:['ignore','pipe','pipe']});
- child.on('error',e=>{console.error('Baslatma hatasi: '+e.message);stop();process.exitCode=1;});
+ child.on('error',e=>{console.error('Startup error: '+e.message);stop();process.exitCode=1;});
  return child;
 }
 (async()=>{
  console.log('\nFRAMEREV | ONLINE\n');
  if(!await healthy()){
-   console.log('1/3 Site sunucusu baslatiliyor...');
+   console.log('1/3 Starting the website server...');
    const clean={...process.env};delete clean.NGROK_AUTHTOKEN;
    server=launch(process.execPath,[path.join(__dirname,'server.cjs')],clean);
    server.stderr.on('data',()=>{});
    for(let i=0;i<15&&!await healthy();i++)await delay(400);
-   if(!await healthy())throw Error('Site sunucusu acilamadi. 3000 portunda baska bir uygulama olabilir.');
- }else console.log('1/3 Site sunucusu zaten acik.');
+   if(!await healthy())throw Error('The server could not start. Another application may be using port 3000.');
+ }else console.log('1/3 The website server is already running.');
  let url=await existingTunnel();
  if(!url){
-   if(!process.env.NGROK_AUTHTOKEN)throw Error('ngrok anahtari bulunamadi. ONLINE-BASLAT.cmd dosyasini kullan.');
-   console.log('2/3 Internet baglantisi aciliyor...');
+   if(!process.env.NGROK_AUTHTOKEN)throw Error('No ngrok token was found. Use ONLINE-BASLAT.cmd.');
+   console.log('2/3 Opening the public connection...');
    tunnel=launch(path.join(__dirname,'tools/ngrok.exe'),['http','http://127.0.0.1:3000','--inspect=false','--log=stdout','--log-format=json']);
    // Only report a specific error code; never print raw agent configuration or credentials.
    let failure='';
    const inspect=data=>{const match=data.toString().match(/ERR_NGROK_\d+/);if(match)failure=match[0];};
    tunnel.stdout.on('data',inspect);tunnel.stderr.on('data',inspect);
    for(let i=0;i<40;i++){
-     if(tunnel.exitCode!==null)throw Error('ngrok baglanamadi. '+failure+' Hesap anahtarini ve acik diger ngrok pencerelerini kontrol et.');
+     if(tunnel.exitCode!==null)throw Error('ngrok could not connect. '+failure+' Check your account token and any other open ngrok windows.');
      url=await existingTunnel();if(url)break;await delay(750);
    }
-   if(!url)throw Error('Internet baglantisi zaman asimina ugradi. '+failure);
- }else console.log('2/3 Mevcut internet baglantisi kullaniliyor.');
+   if(!url)throw Error('The public connection timed out. '+failure);
+ }else console.log('2/3 Using the existing public connection.');
  delete process.env.NGROK_AUTHTOKEN;
  const check=await json(url+'/api/health',{'ngrok-skip-browser-warning':'1'});
- if(!check.ok)throw Error('Dis baglanti kontrolu basarisiz.');
- console.log('3/3 SITE ONLINE\n\nSite: '+url+'\nWatchRoom: '+url+'/watchroom/watchroom.html\n\nSite tarayicida aciliyor. Bu pencere acik kalsin.\nDurdurmak icin Ctrl+C.\n');
+ if(!check.ok)throw Error('The public connection check failed.');
+ console.log('3/3 SITE ONLINE\n\nSite: '+url+'\nWatchRoom: '+url+'/watchroom/watchroom.html\n\nOpening the website in your browser. Keep this window open.\nPress Ctrl+C to stop.\n');
  // URL is passed as a process argument, never interpolated into shell code.
  const opener=spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true,stdio:'ignore'});
- opener.on('error',()=>console.log('Tarayici acilamadi; yukaridaki adrese tikla.'));
+ opener.on('error',()=>console.log('The browser could not open; use the address above.'));
  // Keep this single control panel alive even when reusing existing processes.
- setInterval(async()=>{if(!await healthy())console.log('Site sunucusuna ulasilamiyor. Paneli kapatip yeniden baslat.');},15000);
-})().catch(e=>{console.error('\nHATA: '+e.message);stop();process.exitCode=1;});
+ setInterval(async()=>{if(!await healthy())console.log('The server is unavailable. Close this panel and start it again.');},15000);
+})().catch(e=>{console.error('\nERROR: '+e.message);stop();process.exitCode=1;});
